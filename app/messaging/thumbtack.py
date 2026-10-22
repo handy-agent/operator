@@ -60,6 +60,19 @@ class ThumbtackMessagingClient(MessagingClient):
             for item in payload.get("data", [])
         ]
 
+    # Business Phone Numbers API (app/business_phone.py).
+    async def list_business_phones(self, business_id: str) -> list[dict]:
+        url = f"{self.base_url}/api/v4/businesses/{business_id}/associate-phone-numbers"
+        return (await self._call("GET", url)).json().get("phoneNumbers", [])
+
+    async def create_business_phone(self, business_id: str, phone_number: str, name: str) -> None:
+        url = f"{self.base_url}/api/v4/businesses/{business_id}/associate-phone-numbers"
+        await self._call("POST", url, {"phoneNumber": phone_number, "name": name})
+
+    async def update_business_phone(self, business_id: str, phone_number_id: str, phone_number: str, name: str) -> None:
+        url = f"{self.base_url}/api/v4/businesses/{business_id}/associate-phone-numbers/{phone_number_id}"
+        await self._call("PUT", url, {"phoneNumber": phone_number, "name": name})
+
 
 def _sender(item: dict, sent_by_agent: set[str]) -> str:
     # Thumbtack labels all pro-side messages alike; anything the agent didn't send is the operator's.

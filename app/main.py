@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 
-from app import operator_input
+from app import business_phone, operator_input
 from app.channels.notifier import Notifier
 from app.db import traffic_log
 from app.messaging.thumbtack import ThumbtackMessagingClient
@@ -61,6 +61,8 @@ scheduler = ReplyScheduler(_reply, delays_for=lambda negotiation_id: delays_from
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Register BUSINESS_PHONE with Thumbtack (app/business_phone.py). Logs the result; a failure doesn't stop startup.
+    await business_phone.register_on_startup(ThumbtackMessagingClient)
     background = [asyncio.create_task(notifier.run_status_sync())]
     if telegram:
         # Production: Telegram calls POST /webhooks/telegram (TELEGRAM_WEBHOOK_URL = this app's public

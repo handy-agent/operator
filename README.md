@@ -12,7 +12,7 @@ Built platform-agnostic so it can extend beyond Thumbtack later (e.g. Yelp) with
 ## Stack
 Python + FastAPI + Claude Agent SDK + DynamoDB. Layout: `app/` (runtime), `agent/` (agent prompts),
 `sim/` (simulator), `db/seed/` (DynamoDB seed data), `tests/`, `sh/` (scripts), `dev/` (dev notes).
-`.env.example` -> `.env`. Local DynamoDB runs in Docker (`sh/dynamo-local.sh`).
+`.env.example` -> `.env` (see Secrets). Local DynamoDB runs in Docker (`sh/dynamo-local.sh`).
 
 Run locally:
 ```
@@ -24,6 +24,22 @@ sh/sim.sh            # or: simulator, nothing sent to Thumbtack
 Tests: `.venv/bin/python -m unittest discover tests`. Scripts: `sh/README.md`.
 
 AWS deployment lives in the separate repo github.com/handy-agent/operator-deploy.
+
+## Secrets
+Real secrets are not in this repo. They live git-crypt encrypted in runlife
+(`~/runlife/claude-config/handyman/secrets/operator/`), and the files here are git-ignored symlinks to them.
+Full scheme and key handling: `~/runlife/claude-config/git-crypt/README.md`.
+
+| File here | What |
+|---|---|
+| `.env` | Anthropic key, Telegram token, DynamoDB, business info |
+| `~/.cloudflared/cert.pem`, `~/.cloudflared/<tunnel>.json` | Cloudflare login + `local.handyagent.dev` tunnel creds |
+
+- **New laptop:** pull runlife, `cd ~/runlife && git-crypt unlock ~/runlife-git-crypt.key`, then `sh/link-secrets.sh`.
+- **Edit a secret:** edit the file here as usual (it's a symlink), then `/sync-runlife` in runlife to push it.
+- **Add a secret:** create the file, make sure `.gitignore` covers it, add a line to `sh/link-secrets.sh`, run it
+  (moves the file into runlife and leaves a symlink), then `/sync-runlife`.
+- **Locked runlife** (no key yet): the files are binary junk and `sh/link-secrets.sh` refuses to run.
 
 ## Status
 See `dev/STATUS.md` (current state, next steps) and `dev/REQUIREMENTS.md` (decisions).

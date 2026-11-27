@@ -3,6 +3,9 @@
 Every script starts with a header comment: what it does, when it runs, what calls it.
 Run from the `operator/` dir.
 
+- `link-secrets.sh` — once per laptop: symlinks `.env` and `~/.cloudflared/` creds to their encrypted copies
+  in runlife (`~/runlife/claude-config/handyman/secrets/`). Unlock runlife first — see
+  `~/runlife/claude-config/git-crypt/README.md`.
 - `install-cloudflared.sh` — one-time install of cloudflared to `~/.local/bin`.
 - `local-tunnel-setup.sh` — one-time: creates named tunnel `handyagent-local`, DNS `local.handyagent.dev`
   (needs `cloudflared tunnel login` first).
